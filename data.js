@@ -15,7 +15,7 @@ const menuItems = [
     price: 15000,
     rating: 4.8,
     spice: 'Ringan',
-    img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+    img: 'images/ori.jpg',
     desc: 'Kerupuk renyah, kuah gurih, dan topping sederhana yang klasik.',
   },
   {
@@ -25,7 +25,7 @@ const menuItems = [
     price: 18000,
     rating: 4.9,
     spice: 'Sedang',
-    img: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=80',
+    img: 'images/ceker.jpg',
     desc: 'Ceker empuk dengan bumbu khas yang meresap sempurna.',
   },
   {
@@ -35,7 +35,7 @@ const menuItems = [
     price: 25000,
     rating: 5.0,
     spice: 'Pedas',
-    img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=900&q=80',
+    img: 'images/seblaksipud.jpg',
     desc: 'Kombinasi udang, cumi, dan kerang dengan rasa laut yang segar.',
   },
   {
@@ -45,7 +45,7 @@ const menuItems = [
     price: 20000,
     rating: 4.7,
     spice: 'Sedang',
-    img: 'https://images.unsplash.com/photo-1526318896980-cf78c088247c?auto=format&fit=crop&w=900&q=80',
+    img: 'images/bakso.jpg',
     desc: 'Bakso kenyal dan kuah hangat berpadu sempurna dengan seblak.',
   },
   {
@@ -55,7 +55,7 @@ const menuItems = [
     price: 18000,
     rating: 4.8,
     spice: 'Ringan',
-    img: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=900&q=80',
+    img: 'images/seblaksosis.jpg',
     desc: 'Sosis premium dengan rasa gurih yang cocok untuk semua usia.',
   },
   {
@@ -65,7 +65,7 @@ const menuItems = [
     price: 30000,
     rating: 5.0,
     spice: 'Super Pedas',
-    img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80',
+    img: 'images/beg.jpg',
     desc: 'Paket paling lengkap dengan ceker, bakso, sosis, dan seafood.',
   },
 ];

@@ -87,8 +87,8 @@ const dom = {
   historySection: document.getElementById('history'),
 };
 
-let revealObserver;
 let toastTimer;
+let revealObserver;
 
 function formatRupiah(value) {
   return `Rp${Number(value).toLocaleString('id-ID')}`;
@@ -105,47 +105,103 @@ function createOrderNumber() {
   return `SA-${Date.now().toString().slice(-8)}`;
 }
 
-function getCartTotal() {
-  const items = state.checkoutSource === 'direct' && state.directItem ? [state.directItem] : state.cart;
-  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+function getCheckoutItems() {
+  return state.checkoutSource === 'direct' && state.directItem ? [state.directItem] : state.cart;
 }
 
-function getCheckoutItems() {
-  if (state.checkoutSource === 'direct' && state.directItem) {
-    return [state.directItem];
-  }
-  return state.cart;
+function getCartTotal() {
+  return state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
+
+function buildWhatsAppMessage(order) {
+  const itemLines = order.items
+    .map((item) => {
+      const toppings = item.toppings.length ? `Topping: ${item.toppings.join(', ')}` : '';
+      return `- ${item.name} (${item.spice}) x${item.quantity}${toppings ? `\n  ${toppings}` : ''}`;
+    })
+    .join('\n');
+
+  return `Halo Seblak Ama, saya ingin memesan:\n\n${itemLines}\n\nSubtotal: ${formatRupiah(order.subtotal)}\nOngkir: ${formatRupiah(order.shipping)}\nTotal: ${formatRupiah(order.total)}\n\nNama: ${order.customerName}\nTelepon: ${order.customerPhone}\nAlamat: ${order.customerAddress}`;
+}
+
+function buildOrderInvoice(order) {
+  const itemsHtml = order.items
+    .map(
+      (item) => `
+      <div class="summary-item">
+        <div>
+          <strong>${item.name}</strong>
+          ${item.toppings.length ? `<div style="font-size: 0.85rem; color: var(--muted);">Topping: ${item.toppings.join(', ')}</div>` : ''}
+          <div style="font-size: 0.85rem; color: var(--muted);">${item.spice}</div>
+          <div style="margin-top: 0.4rem;">${item.quantity} x ${formatRupiah(item.price)}</div>
+        </div>
+        <div>${formatRupiah(item.price * item.quantity)}</div>
+      </div>
+    `,
+    )
+    .join('');
+
+  return `
+    <div class="invoice-box">
+      <h3 style="margin-bottom: 1rem;">Invoice Pesanan</h3>
+      <div class="invoice-row"><span>Nomor Pesanan</span><strong>${order.orderNumber}</strong></div>
+      <div class="invoice-row"><span>Nama</span><strong>${order.customerName}</strong></div>
+      <div class="invoice-row"><span>Telepon</span><strong>${order.customerPhone}</strong></div>
+      <div class="invoice-row"><span>Alamat</span><strong>${order.customerAddress}</strong></div>
+      <div class="invoice-row"><span>Metode Pembayaran</span><strong>${order.paymentMethod}</strong></div>
+      <div class="invoice-row"><span>Estimasi Pengiriman</span><strong>${deliveryEstimate}</strong></div>
+      ${itemsHtml}
+      <div class="invoice-row"><span>Subtotal</span><strong>${formatRupiah(order.subtotal)}</strong></div>
+      <div class="invoice-row"><span>Ongkir</span><strong>${formatRupiah(order.shipping)}</strong></div>
+      <div class="invoice-row" style="font-weight: 700;"><span>Total Pembayaran</span><strong>${formatRupiah(order.total)}</strong></div>
+    </div>
+  `;
 }
 
 function saveState() {
   localStorage.setItem('seblakama-cart', JSON.stringify(state.cart));
-  localStorage.setItem('seblakama-orders', JSON.stringify(state.orders));
   localStorage.setItem('seblakama-wishlist', JSON.stringify(state.wishlist));
+  localStorage.setItem('seblakama-orders', JSON.stringify(state.orders));
   localStorage.setItem('seblakama-user', JSON.stringify(state.user));
+  localStorage.setItem('seblakama-dark', state.dark);
 }
 
 function loadState() {
   try {
-    const savedCart = JSON.parse(localStorage.getItem('seblakama-cart')) || [];
-    const savedOrders = JSON.parse(localStorage.getItem('seblakama-orders')) || [];
-    const savedWishlist = JSON.parse(localStorage.getItem('seblakama-wishlist')) || [];
-    const savedUser = JSON.parse(localStorage.getItem('seblakama-user')) || {};
-    state.cart = Array.isArray(savedCart) ? savedCart : [];
-    state.orders = Array.isArray(savedOrders) ? savedOrders : [];
-    state.wishlist = Array.isArray(savedWishlist) ? savedWishlist : [];
-    state.user = typeof savedUser === 'object' && savedUser !== null ? savedUser : {};
+    state.cart = JSON.parse(localStorage.getItem('seblakama-cart')) || [];
+    state.wishlist = JSON.parse(localStorage.getItem('seblakama-wishlist')) || [];
+    state.orders = JSON.parse(localStorage.getItem('seblakama-orders')) || [];
+    state.user = JSON.parse(localStorage.getItem('seblakama-user')) || {};
+    state.dark = localStorage.getItem('seblakama-dark') === 'true';
   } catch (error) {
     state.cart = [];
-    state.orders = [];
     state.wishlist = [];
+    state.orders = [];
     state.user = {};
+    state.dark = false;
   }
 }
 
 function updateTheme() {
   document.body.classList.toggle('dark', state.dark);
   dom.themeToggle.textContent = state.dark ? '☀️' : '🌙';
-  localStorage.setItem('seblakama-dark', state.dark);
+}
+
+function updateCounts() {
+  dom.cartCount.textContent = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  dom.wishlistCount.textContent = state.wishlist.length;
+}
+
+function showSection(sectionId) {
+  ['checkout', 'profile', 'wishlistSection', 'history', 'orderSuccess'].forEach((id) => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.classList.toggle('hidden', id !== sectionId);
+  });
+}
+
+function openSection(sectionId) {
+  showSection(sectionId);
 }
 
 function renderMenu() {
@@ -172,10 +228,10 @@ function renderMenu() {
             <span class="price">${formatRupiah(item.price)}</span>
           </div>
           <div class="menu-actions">
-            <button class="small-btn wish" data-action="wish" data-id="${item.id}" aria-label="Tambah ke Wishlist">♡ Wishlist</button>
-            <button class="small-btn cart" data-action="detail" data-id="${item.id}" aria-label="Detail Menu">ℹ️ Detail</button>
-            <button class="small-btn cart" data-action="cart" data-id="${item.id}" aria-label="Tambah ke Keranjang">🛒 Keranjang</button>
-            <button class="small-btn cart" data-action="buy" data-id="${item.id}" aria-label="Beli Sekarang">🔥 Beli</button>
+            <button class="small-btn wish" data-action="wish" data-id="${item.id}" type="button">♡ Wishlist</button>
+            <button class="small-btn cart" data-action="detail" data-id="${item.id}" type="button">ℹ️ Detail</button>
+            <button class="small-btn cart" data-action="cart" data-id="${item.id}" type="button">🛒 Keranjang</button>
+            <button class="small-btn cart" data-action="buy" data-id="${item.id}" type="button">🔥 Beli</button>
           </div>
         </div>
       </article>
@@ -187,10 +243,7 @@ function renderMenu() {
 }
 
 function renderWishlist() {
-  if (!dom.wishlistGrid) {
-    return;
-  }
-
+  if (!dom.wishlistGrid) return;
   if (!state.wishlist.length) {
     dom.wishlistGrid.innerHTML = '<p style="color: var(--muted); grid-column: 1/-1;">Wishlist kosong. Tambahkan menu favorit terlebih dahulu.</p>';
     return;
@@ -212,8 +265,8 @@ function renderWishlist() {
             <span class="price">${formatRupiah(item.price)}</span>
           </div>
           <div class="menu-actions">
-            <button class="small-btn wish" data-action="removeWish" data-id="${item.id}">🗑️ Hapus</button>
-            <button class="small-btn cart" data-action="buy" data-id="${item.id}">🔥 Beli</button>
+            <button class="small-btn wish" data-action="removeWish" data-id="${item.id}" type="button">🗑️ Hapus</button>
+            <button class="small-btn cart" data-action="buy" data-id="${item.id}" type="button">🔥 Beli</button>
           </div>
         </div>
       </article>
@@ -246,17 +299,17 @@ function renderCart() {
           <div style="color: var(--muted); font-size: 0.9rem; margin-top: 0.45rem;">${formatRupiah(item.price)} x ${item.quantity}</div>
         </div>
         <div style="display: flex; gap: 0.35rem; align-items: center;">
-          <button class="small-btn wish" data-action="decrement" data-index="${index}">-</button>
+          <button class="small-btn wish" data-action="decrement" data-index="${index}" type="button">-</button>
           <span>${item.quantity}</span>
-          <button class="small-btn cart" data-action="increment" data-index="${index}">+</button>
-          <button class="small-btn cart" data-action="remove" data-index="${index}">×</button>
+          <button class="small-btn cart" data-action="increment" data-index="${index}" type="button">+</button>
+          <button class="small-btn cart" data-action="remove" data-index="${index}" type="button">×</button>
         </div>
       </div>
     `,
     )
     .join('');
 
-  const total = state.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const total = getCartTotal();
   dom.cartTotal.textContent = formatRupiah(total);
   renderCheckoutItems();
   updateCounts();
@@ -264,8 +317,11 @@ function renderCart() {
 
 function renderCheckoutItems() {
   const items = getCheckoutItems();
+  const container = dom.checkoutItems;
+  if (!container) return;
+
   if (!items.length) {
-    dom.checkoutItems.innerHTML = '<p style="color: var(--muted);">Keranjang kosong. Tambahkan menu terlebih dahulu atau gunakan Beli Sekarang.</p>';
+    container.innerHTML = '<p style="color: var(--muted);">Keranjang kosong. Tambahkan menu terlebih dahulu atau gunakan Beli Sekarang.</p>';
     dom.checkoutTotal.textContent = formatRupiah(0);
     return;
   }
@@ -273,7 +329,7 @@ function renderCheckoutItems() {
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const total = subtotal + shippingFee;
 
-  dom.checkoutItems.innerHTML = items
+  const itemsHtml = items
     .map(
       (item) => `
       <div class="summary-item">
@@ -281,7 +337,7 @@ function renderCheckoutItems() {
           <strong>${item.name}</strong>
           ${item.toppings.length ? `<div style="font-size: 0.85rem; color: var(--muted);">Topping: ${item.toppings.map((t) => t.name).join(', ')}</div>` : ''}
           <div style="font-size: 0.85rem; color: var(--muted);">${spiceLevels.find((s) => s.id === item.spice)?.icon || '🌶️'} ${item.spice}</div>
-          <div style="margin-top: 0.4rem;">${item.quantity} x ${formatRupiah(item.price)}</div>
+          <div>${item.quantity} x ${formatRupiah(item.price)}</div>
         </div>
         <div>${formatRupiah(item.price * item.quantity)}</div>
       </div>
@@ -298,40 +354,67 @@ function renderCheckoutItems() {
     </div>
   `;
 
-  dom.checkoutItems.insertAdjacentHTML('beforeend', summaryHtml);
+  container.innerHTML = `${itemsHtml}${summaryHtml}`;
   dom.checkoutTotal.textContent = formatRupiah(total);
 }
 
-function renderWishlistCount() {
-  dom.wishlistCount.textContent = state.wishlist.length;
-}
+function renderOrderHistory() {
+  if (!dom.historyList) return;
 
-function updateCounts() {
-  const cartItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-  dom.cartCount.textContent = cartItems;
-  renderWishlistCount();
-}
-
-function observeRevealElements() {
-  const revealElements = document.querySelectorAll('.reveal:not(.show)');
-  if (!revealObserver) {
-    revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('show');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
+  if (!state.orders.length) {
+    dom.historyList.innerHTML = '<p style="color: var(--muted);">Belum ada riwayat pesanan.</p>';
+    return;
   }
-  revealElements.forEach((element) => revealObserver.observe(element));
+
+  dom.historyList.innerHTML = state.orders
+    .map(
+      (order) => `
+      <div class="order-card reveal">
+        <h3>${order.orderNumber}</h3>
+        <p style="margin: 0.35rem 0;"><strong>${order.customerName}</strong> · ${order.paymentMethod}</p>
+        <p style="color: var(--muted); margin: 0.25rem 0;">${order.customerPhone} · ${order.customerAddress}</p>
+        <p style="color: var(--muted); margin: 0.45rem 0;">${order.note ? '📝 ' + order.note : 'Tanpa catatan tambahan'}</p>
+        ${order.items
+          .map(
+            (item) => `
+            <div class="order-item">
+              <div>
+                <span>${item.quantity} x ${item.name}</span>
+                ${item.toppings.length ? `<div style="font-size: 0.85rem; color: var(--muted);">Topping: ${item.toppings.join(', ')}</div>` : ''}
+                <div style="font-size: 0.85rem; color: var(--muted);">${item.spice}</div>
+              </div>
+              <strong>${formatRupiah(item.price * item.quantity)}</strong>
+            </div>
+          `,
+          )
+          .join('')}
+        <div style="font-weight: 700; margin-top: 0.9rem;">Total: ${formatRupiah(order.total)}</div>
+        <div style="color: var(--muted); margin-top: 0.5rem; font-size: 0.9rem;">${new Date(order.date).toLocaleString('id-ID')}</div>
+      </div>
+    `,
+    )
+    .join('');
+
+  observeRevealElements();
 }
 
-function getSpiceLabel(value) {
-  return spiceLevels.find((level) => level.id === value)?.label || 'Ringan';
+function renderPromoBanner() {
+  const promo = promoSlides[state.promoIndex] || promoSlides[0];
+  dom.promoTitle.textContent = promo.title;
+  dom.promoDesc.textContent = promo.description;
+  dom.promoImage.src = promo.image;
 }
 
-function openMenuDetail(itemId, direct = false) {
+function renderProfile() {
+  if (!dom.profileName || !dom.profileEmail) return;
+  dom.profileName.value = state.user.name || '';
+  dom.profileEmail.value = state.user.email || '';
+  if (state.user.photo) {
+    dom.profilePhotoPreview.innerHTML = `<img src="${state.user.photo}" style="width: 100%; height: 100%; object-fit: cover;" />`;
+  }
+}
+
+function openMenuDetail(itemId) {
   const item = menuItems.find((menu) => menu.id === itemId);
   if (!item) return;
 
@@ -339,9 +422,6 @@ function openMenuDetail(itemId, direct = false) {
   state.selectedSpice = 'ringan';
   state.selectedToppings = [];
   state.quantity = 1;
-  state.checkoutSource = 'cart';
-  state.directItem = null;
-
   dom.detailName.textContent = item.name;
   dom.detailDesc.textContent = item.desc;
   dom.detailImg.src = item.img;
@@ -370,7 +450,6 @@ function openMenuDetail(itemId, direct = false) {
 
 function updateModalTotalPrice() {
   if (!state.currentMenu) return;
-
   const toppingCost = state.selectedToppings.reduce((sum, toppingId) => {
     const topping = toppings.find((item) => item.id === toppingId);
     return sum + (topping ? topping.price : 0);
@@ -378,10 +457,6 @@ function updateModalTotalPrice() {
   const totalPerUnit = state.currentMenu.price + toppingCost;
   const total = totalPerUnit * state.quantity;
   dom.modalTotalPrice.textContent = formatRupiah(total);
-}
-
-function getSelectedToppings() {
-  return state.selectedToppings.map((id) => toppings.find((item) => item.id === id)).filter(Boolean);
 }
 
 function createCartItem(menu, { spice, toppings: selectedToppings, quantity }) {
@@ -401,7 +476,6 @@ function createCartItem(menu, { spice, toppings: selectedToppings, quantity }) {
 
 function addToCartFromModal() {
   if (!state.currentMenu) return;
-
   const item = createCartItem(state.currentMenu, {
     spice: state.selectedSpice,
     toppings: state.selectedToppings,
@@ -422,7 +496,6 @@ function addToCartFromModal() {
   }
 
   saveState();
-  updateCounts();
   renderCart();
   closeMenuDetail();
   showToast(`${item.name} ditambahkan ke keranjang`);
@@ -430,7 +503,6 @@ function addToCartFromModal() {
 
 function buyNowFromModal() {
   if (!state.currentMenu) return;
-
   const item = createCartItem(state.currentMenu, {
     spice: state.selectedSpice,
     toppings: state.selectedToppings,
@@ -488,7 +560,6 @@ function addQuickCart(itemId) {
   }
 
   saveState();
-  updateCounts();
   renderCart();
   showToast(`${menu.name} ditambahkan ke keranjang`);
 }
@@ -497,70 +568,7 @@ function clearCart() {
   state.cart = [];
   saveState();
   renderCart();
-  updateCounts();
   showToast('Keranjang berhasil dikosongkan');
-}
-
-function renderOrderHistory() {
-  if (!state.orders.length) {
-    dom.historyList.innerHTML = '<p style="color: var(--muted);">Belum ada riwayat pesanan.</p>';
-    return;
-  }
-
-  dom.historyList.innerHTML = state.orders
-    .map((order) => {
-      const itemsHtml = order.items
-        .map(
-          (item) => `
-          <div class="order-item">
-            <div>
-              <span>${item.quantity} x ${item.name}</span>
-              ${item.toppings.length ? `<div style="font-size: 0.85rem; color: var(--muted);">Topping: ${item.toppings.join(', ')}</div>` : ''}
-              <div style="font-size: 0.85rem; color: var(--muted);">${item.spice}</div>
-            </div>
-            <strong>${formatRupiah(item.price * item.quantity)}</strong>
-          </div>
-        `,
-        )
-        .join('');
-
-      return `
-      <div class="order-card reveal">
-        <h3>${order.orderNumber}</h3>
-        <p style="margin: 0.35rem 0;"><strong>${order.customerName}</strong> · ${order.paymentMethod}</p>
-        <p style="color: var(--muted); margin: 0.25rem 0;">${order.customerPhone} · ${order.customerAddress}</p>
-        <p style="color: var(--muted); margin: 0.45rem 0;">${order.note ? '📝 ' + order.note : 'Tanpa catatan tambahan'}</p>
-        ${itemsHtml}
-        <div style="font-weight: 700; margin-top: 0.9rem;">Total: ${formatRupiah(order.total)}</div>
-        <div style="color: var(--muted); margin-top: 0.5rem; font-size: 0.9rem;">${new Date(order.date).toLocaleString('id-ID')}</div>
-      </div>
-    `;
-    })
-    .join('');
-
-  observeRevealElements();
-}
-
-function renderPromoBanner() {
-  const promo = promoSlides[state.promoIndex];
-  if (!promo) return;
-  dom.promoTitle.textContent = promo.title;
-  dom.promoDesc.textContent = promo.description;
-  dom.promoImage.src = promo.image;
-}
-
-function cyclePromoBanner() {
-  state.promoIndex = (state.promoIndex + 1) % promoSlides.length;
-  renderPromoBanner();
-}
-
-function showSection(sectionId) {
-  const sections = ['checkout', 'profile', 'wishlistSection', 'history'];
-  sections.forEach((id) => {
-    const section = document.getElementById(id);
-    if (!section) return;
-    section.classList.toggle('hidden', id !== sectionId);
-  });
 }
 
 function closeMenuDetail() {
@@ -568,10 +576,9 @@ function closeMenuDetail() {
   state.selectedToppings = [];
 }
 
-function setupMenuModalListeners() {
+function setupModalListeners() {
   dom.modalOverlay.addEventListener('click', closeMenuDetail);
   dom.closeMenuDetail.addEventListener('click', closeMenuDetail);
-
   dom.addToCartModal.addEventListener('click', addToCartFromModal);
   dom.buyNowModal.addEventListener('click', buyNowFromModal);
 
@@ -600,6 +607,7 @@ function setupMenuModalListeners() {
       spiceButton.classList.add('active');
       state.selectedSpice = spiceButton.dataset.spice;
       updateModalTotalPrice();
+      return;
     }
 
     const toppingLabel = event.target.closest('[data-topping]');
@@ -631,23 +639,25 @@ function bindEvents() {
 
     switch (action) {
       case 'wish':
-        addToWishlist(id);
+        if (id !== null) addToWishlist(id);
         break;
       case 'detail':
-        openMenuDetail(id);
+        if (id !== null) openMenuDetail(id);
         break;
       case 'cart':
-        addQuickCart(id);
-        dom.cartPanel.classList.add('open');
+        if (id !== null) {
+          addQuickCart(id);
+          dom.cartPanel.classList.add('open');
+        }
         break;
       case 'buy':
-        openMenuDetail(id);
+        if (id !== null) openMenuDetail(id);
         break;
       case 'removeWish':
-        removeFromWishlist(id);
+        if (id !== null) removeFromWishlist(id);
         break;
       case 'remove':
-        if (index !== null) {
+        if (index !== null && state.cart[index]) {
           state.cart.splice(index, 1);
           saveState();
           renderCart();
@@ -697,6 +707,7 @@ function bindEvents() {
   dom.themeToggle.addEventListener('click', () => {
     state.dark = !state.dark;
     updateTheme();
+    saveState();
   });
 
   dom.cartToggle.addEventListener('click', () => {
@@ -704,20 +715,18 @@ function bindEvents() {
   });
 
   dom.wishlistToggle.addEventListener('click', () => {
-    showSection('wishlistSection');
-    scrollIntoSection('wishlistSection');
+    openSection('wishlistSection');
     renderWishlist();
+    scrollIntoView('wishlistSection');
   });
 
   dom.profileToggle.addEventListener('click', () => {
-    showSection('profile');
-    scrollIntoSection('profile');
+    openSection('profile');
     renderProfile();
+    scrollIntoView('profile');
   });
 
-  dom.closeCart.addEventListener('click', () => {
-    dom.cartPanel.classList.remove('open');
-  });
+  dom.closeCart.addEventListener('click', () => dom.cartPanel.classList.remove('open'));
 
   document.getElementById('goToCheckout').addEventListener('click', () => {
     if (!state.cart.length) {
@@ -726,15 +735,17 @@ function bindEvents() {
     }
     state.checkoutSource = 'cart';
     state.directItem = null;
-    showSection('checkout');
+    openSection('checkout');
     renderCheckoutItems();
-    scrollIntoSection('checkout');
+    scrollIntoView('checkout');
   });
 
   dom.heroOrderBtn.addEventListener('click', () => {
-    if (menuItems.length) {
-      openMenuDetail(menuItems[0].id);
-    }
+    if (menuItems.length) openMenuDetail(menuItems[0].id);
+  });
+
+  dom.navOrderBtn.addEventListener('click', () => {
+    if (menuItems.length) openMenuDetail(menuItems[0].id);
   });
 
   dom.continueShopping.addEventListener('click', () => {
@@ -743,9 +754,12 @@ function bindEvents() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  dom.profileForm.addEventListener('submit', saveUserProfile);
+  dom.profileForm.addEventListener('submit', handleProfileSave);
+  dom.clearCartBtn.addEventListener('click', clearCart);
 
-  document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+  if (dom.checkoutForm) {
+    dom.checkoutForm.addEventListener('submit', handleCheckout);
+  }
 
   document.querySelectorAll('.faq-item').forEach((item) => {
     item.querySelector('.faq-question').addEventListener('click', () => {
@@ -760,9 +774,9 @@ function bindEvents() {
       const href = link.getAttribute('href');
       if (href && href.startsWith('#')) {
         event.preventDefault();
-        const target = document.querySelector(href);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth' });
+        const section = document.querySelector(href);
+        if (section) {
+          section.scrollIntoView({ behavior: 'smooth' });
         }
       }
     });
@@ -783,14 +797,12 @@ function bindEvents() {
   });
 }
 
-function scrollIntoSection(id) {
-  const element = document.getElementById(id);
-  if (element) {
-    element.scrollIntoView({ behavior: 'smooth' });
-  }
+function scrollIntoView(id) {
+  const section = document.getElementById(id);
+  if (section) section.scrollIntoView({ behavior: 'smooth' });
 }
 
-function saveUserProfile(event) {
+function handleProfileSave(event) {
   event.preventDefault();
   const name = dom.profileName.value.trim();
   const email = dom.profileEmail.value.trim();
@@ -802,37 +814,22 @@ function saveUserProfile(event) {
 
   if (dom.profilePhoto.files.length) {
     const reader = new FileReader();
-    reader.onload = (event) => {
-      state.user = {
-        name,
-        email,
-        photo: event.target.result,
-      };
-      localStorage.setItem('seblakama-user', JSON.stringify(state.user));
-      dom.profilePhotoPreview.innerHTML = `<img src="${event.target.result}" style="width: 100%; height: 100%; object-fit: cover;"/>`;
+    reader.onload = (e) => {
+      state.user = { name, email, photo: e.target.result };
+      saveState();
+      dom.profilePhotoPreview.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;" />`;
       showToast('Profil berhasil disimpan');
     };
     reader.readAsDataURL(dom.profilePhoto.files[0]);
-  } else {
-    state.user = {
-      name,
-      email,
-      photo: state.user.photo || '',
-    };
-    localStorage.setItem('seblakama-user', JSON.stringify(state.user));
-    if (state.user.photo) {
-      dom.profilePhotoPreview.innerHTML = `<img src="${state.user.photo}" style="width: 100%; height: 100%; object-fit: cover;"/>`;
-    }
-    showToast('Profil berhasil disimpan');
+    return;
   }
-}
 
-function renderProfile() {
-  dom.profileName.value = state.user.name || '';
-  dom.profileEmail.value = state.user.email || '';
+  state.user = { name, email, photo: state.user.photo || '' };
+  saveState();
   if (state.user.photo) {
-    dom.profilePhotoPreview.innerHTML = `<img src="${state.user.photo}" style="width: 100%; height: 100%; object-fit: cover;"/>`;
+    dom.profilePhotoPreview.innerHTML = `<img src="${state.user.photo}" style="width: 100%; height: 100%; object-fit: cover;" />`;
   }
+  showToast('Profil berhasil disimpan');
 }
 
 function validateCheckoutForm() {
@@ -852,9 +849,7 @@ function validateCheckoutForm() {
     showToast('Alamat tidak boleh kosong');
     return false;
   }
-
-  const items = getCheckoutItems();
-  if (!items.length) {
+  if (!getCheckoutItems().length) {
     showToast('Keranjang kosong');
     return false;
   }
@@ -862,55 +857,14 @@ function validateCheckoutForm() {
   return true;
 }
 
-function buildWhatsAppMessage(order) {
-  const header = `Halo Seblak Ama, saya ingin memesan berikut:\n\n`;
-  const itemsText = order.items
-    .map((item) => `- ${item.name} (${item.spice}) x${item.quantity} - ${formatRupiah(item.price)}\n${item.toppings.length ? `  Topping: ${item.toppings.join(', ')}\n` : ''}`)
-    .join('');
-  return `${header}${itemsText}\nSubtotal: ${formatRupiah(order.subtotal)}\nOngkir: ${formatRupiah(order.shipping)}\nTotal: ${formatRupiah(order.total)}\nAlamat: ${order.customerAddress}\nNama: ${order.customerName}\nNo HP: ${order.customerPhone}`;
-}
-
-function buildOrderInvoice(order) {
-  const itemsHtml = order.items
-    .map(
-      (item) => `
-      <div class="summary-item">
-        <div>
-          <strong>${item.name}</strong>
-          ${item.toppings.length ? `<div style="font-size: 0.85rem; color: var(--muted);">Topping: ${item.toppings.join(', ')}</div>` : ''}
-          <div style="font-size: 0.85rem; color: var(--muted);">${item.spice}</div>
-        </div>
-        <div>${formatRupiah(item.price * item.quantity)}</div>
-      </div>
-    `,
-    )
-    .join('');
-
-  return `
-    <div class="invoice-box">
-      <h3 style="margin-bottom: 1rem;">Invoice Pesanan</h3>
-      <div class="invoice-row"><span>Nomor Pesanan</span><strong>${order.orderNumber}</strong></div>
-      <div class="invoice-row"><span>Nama</span><strong>${order.customerName}</strong></div>
-      <div class="invoice-row"><span>Nomor HP</span><strong>${order.customerPhone}</strong></div>
-      <div class="invoice-row"><span>Alamat</span><strong>${order.customerAddress}</strong></div>
-      <div class="invoice-row"><span>Metode Pembayaran</span><strong>${order.paymentMethod}</strong></div>
-      <div class="invoice-row"><span>Estimasi Pengiriman</span><strong>${deliveryEstimate}</strong></div>
-      <div style="margin: 1rem 0;">${itemsHtml}</div>
-      <div class="invoice-row"><span>Subtotal</span><strong>${formatRupiah(order.subtotal)}</strong></div>
-      <div class="invoice-row"><span>Ongkir</span><strong>${formatRupiah(order.shipping)}</strong></div>
-      <div class="invoice-row" style="font-weight: 700;"><span>Total Pembayaran</span><strong>${formatRupiah(order.total)}</strong></div>
-    </div>
-  `;
-}
-
 function handleCheckout(event) {
   event.preventDefault();
-
   if (!validateCheckoutForm()) return;
 
   const items = getCheckoutItems();
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const total = subtotal + shippingFee;
+
   const order = {
     orderNumber: createOrderNumber(),
     customerName: document.getElementById('customerName').value.trim(),
@@ -938,8 +892,8 @@ function handleCheckout(event) {
   }
   state.directItem = null;
   state.checkoutSource = 'cart';
+
   saveState();
-  updateCounts();
   renderCart();
   renderOrderHistory();
 
@@ -955,13 +909,13 @@ function handleCheckout(event) {
 }
 
 function initCountdown() {
-  const promoTarget = new Date();
-  promoTarget.setDate(promoTarget.getDate() + 5);
-  promoTarget.setHours(23, 59, 59, 999);
+  const target = new Date();
+  target.setDate(target.getDate() + 5);
+  target.setHours(23, 59, 59, 999);
 
   function updateCountdown() {
     const now = new Date();
-    const diff = promoTarget - now;
+    const diff = target - now;
     if (diff <= 0) {
       dom.countdownDays.textContent = '00';
       dom.countdownHours.textContent = '00';
@@ -985,21 +939,37 @@ function initCountdown() {
   setInterval(updateCountdown, 1000);
 }
 
-function init() {
-  if (state.dark) {
-    updateTheme();
+function observeRevealElements() {
+  const revealElements = document.querySelectorAll('.reveal:not(.show)');
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('show');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
   }
+  revealElements.forEach((element) => revealObserver.observe(element));
+}
+
+function init() {
   loadState();
+  updateTheme();
   renderMenu();
   renderCart();
   renderOrderHistory();
   renderWishlist();
   renderProfile();
   renderPromoBanner();
-  setupMenuModalListeners();
+  setupModalListeners();
   bindEvents();
   initCountdown();
-  setInterval(cyclePromoBanner, 7000);
+  setInterval(() => {
+    state.promoIndex = (state.promoIndex + 1) % promoSlides.length;
+    renderPromoBanner();
+  }, 7000);
 
   window.addEventListener('load', () => {
     const loader = document.getElementById('loadingScreen');

@@ -6,7 +6,7 @@
     <title>Seblak Ama | Restoran Premium</title>
     <meta
       name="description"
-      content="Seblak Ama menghadirkan seblak premium dengan topping melimpah, level pedas fleksibel, dan suasana restoran modern."
+      cocontentntent="Seblak Ama menghadirkan seblak premium dengan topping melimpah, level pedas fleksibel, dan suasana restoran modern."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,24 +26,22 @@
       </div>
     </div>
 
-    <!-- Modal Detail Menu -->
     <div class="modal hidden" id="menuDetailModal">
       <div class="modal-overlay" id="modalOverlay"></div>
       <div class="modal-content">
         <button class="modal-close" id="closeMenuDetail">×</button>
         <div class="modal-body">
-          <img id="detailImg" src="" alt="Menu" class="modal-image" />
+          <img id="detailImg" src="" alt="Menu detail" class="modal-image" />
           <div class="modal-info">
             <h2 id="detailName"></h2>
             <p class="modal-desc" id="detailDesc"></p>
             <div class="modal-price">
-              <span>Harga: </span>
-              <span id="detailPrice"></span>
+              Harga: <span id="detailPrice"></span>
             </div>
 
             <div class="modal-section">
               <h3>Pilih Level Pedas</h3>
-              <div class="modal-options">
+              <div class="modal-options" id="spiceOptions">
                 <button class="option-btn active" data-spice="ringan">🌶️ Ringan</button>
                 <button class="option-btn" data-spice="sedang">🌶️🌶️ Sedang</button>
                 <button class="option-btn" data-spice="pedas">🌶️🌶️🌶️ Pedas</button>
@@ -52,16 +50,16 @@
             </div>
 
             <div class="modal-section">
-              <h3>Tambahan Topping (Pilih sesuai keinginan)</h3>
+              <h3>Tambahan Topping</h3>
               <div class="modal-options" id="toppingList"></div>
             </div>
 
             <div class="modal-section">
               <h3>Jumlah</h3>
               <div class="quantity-selector">
-                <button id="minusQty" class="qty-btn">-</button>
+                <button id="minusQty" class="qty-btn" type="button">-</button>
                 <input id="quantityInput" type="number" value="1" min="1" max="99" />
-                <button id="plusQty" class="qty-btn">+</button>
+                <button id="plusQty" class="qty-btn" type="button">+</button>
               </div>
             </div>
 
@@ -69,8 +67,10 @@
               Total: <strong id="modalTotalPrice"></strong>
             </div>
 
-            <button class="btn btn-primary" id="addToCartModal" style="width: 100%; margin-top: 1rem;">Tambah ke Keranjang</button>
-            <button class="btn btn-secondary" id="buyNowModal" style="width: 100%; margin-top: 0.75rem;">Beli Sekarang</button>
+            <div class="modal-actions">
+              <button class="btn btn-primary" id="addToCartModal" type="button">Tambah ke Keranjang</button>
+              <button class="btn btn-secondary" id="buyNowModal" type="button">Beli Sekarang</button>
+            </div>
           </div>
         </div>
       </div>
@@ -87,7 +87,7 @@
             <li><a href="#home">Home</a></li>
             <li><a href="#menu">Menu</a></li>
             <li><a href="#promo">Promo</a></li>
-            <li><a href="#about">Tentang Kami</a></li>
+            <li><a href="#about">Tentang</a></li>
             <li><a href="#testimoni">Testimoni</a></li>
             <li><a href="#history">Riwayat</a></li>
             <li><a href="#contact">Kontak</a></li>
@@ -98,7 +98,7 @@
           <button class="icon-btn" id="profileToggle" aria-label="Profil">👤</button>
           <button class="icon-btn" id="wishlistToggle" aria-label="Wishlist">♡<span class="badge" id="wishlistCount">0</span></button>
           <button class="icon-btn" id="cartToggle" aria-label="Keranjang">🛒<span class="badge" id="cartCount">0</span></button>
-          <button class="btn btn-primary" id="navOrderBtn">Pesan Sekarang</button>
+          <button class="btn btn-primary" id="navOrderBtn" type="button">Pesan Sekarang</button>
         </div>
       </div>
     </header>
@@ -109,14 +109,10 @@
         <div class="container hero-content">
           <div class="hero-copy reveal">
             <h1>Seblak Pedas Favorit Semua Orang</h1>
-            <p>
-              Nikmati seblak premium dengan topping melimpah, rasa autentik, dan
-              level pedas yang bisa Anda pilih sesuai selera. Semua dibuat fresh
-              setiap hari untuk pengalaman yang nagih.
-            </p>
+            <p>Nikmati seblak premium dengan topping melimpah, level pedas yang bisa Anda pilih sesuai selera, dan pengalaman pesanan online yang cepat.</p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#menu" id="seeMenuBtn">Lihat Menu</a>
-              <button class="btn btn-outline" id="heroOrderBtn">Pesan Sekarang</button>
+              <button class="btn btn-primary" id="seeMenuBtn" type="button">Lihat Menu</button>
+              <button class="btn btn-outline" id="heroOrderBtn" type="button">Pesan Sekarang</button>
             </div>
             <div class="hero-stats">
               <div class="stat-card">
@@ -126,6 +122,10 @@
               <div class="stat-card">
                 <strong>24 Jam</strong>
                 <div>Delivery cepat</div>
+              </div>
+              <div class="stat-card">
+                <strong>100+</strong>
+                <div>Menu favorit</div>
               </div>
             </div>
           </div>
@@ -137,72 +137,50 @@
               </div>
               <span class="price">Rp30.000</span>
             </div>
-            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80" alt="Seblak komplit" />
+            <img src="images/seblakama.jpg" alt="Seblak komplit" />
             <p>Campuran kerupuk, ceker, sosis, bakso, dan topping premium dengan kuah kental yang mantap.</p>
           </div>
         </div>
       </section>
 
-      <div class="container">
-        <div class="search-box reveal">
-          <span>🔍</span>
-          <input id="searchInput" type="text" placeholder="Cari menu favoritmu..." />
-          <button class="btn btn-primary" id="searchBtn">Cari</button>
+      <section class="section">
+        <div class="container">
+          <div class="search-box reveal">
+            <span>🔍</span>
+            <input id="searchInput" type="text" placeholder="Cari menu favoritmu..." />
+            <button class="btn btn-primary" id="searchBtn" type="button">Cari</button>
+          </div>
         </div>
-      </div>
+      </section>
 
       <section class="section">
         <div class="container">
           <h2 class="section-title reveal">Kategori Menu</h2>
-          <p class="section-subtitle reveal">Pilih varian yang paling cocok untuk mood kamu hari ini.</p>
+          <p class="section-subtitle reveal">Pilih varian yang paling cocok untuk selera kamu hari ini.</p>
           <div class="category-grid">
-            <div class="category-card reveal">
-              <div class="category-icon">🥄</div>
-              <h4>Seblak Original</h4>
-            </div>
-            <div class="category-card reveal">
-              <div class="category-icon">🐔</div>
-              <h4>Seblak Ceker</h4>
-            </div>
-            <div class="category-card reveal">
-              <div class="category-icon">🦐</div>
-              <h4>Seblak Seafood</h4>
-            </div>
-            <div class="category-card reveal">
-              <div class="category-icon">🥩</div>
-              <h4>Seblak Bakso</h4>
-            </div>
-            <div class="category-card reveal">
-              <div class="category-icon">🌭</div>
-              <h4>Seblak Sosis</h4>
-            </div>
-            <div class="category-card reveal">
-              <div class="category-icon">✨</div>
-              <h4>Seblak Komplit</h4>
-            </div>
+            <button class="category-card reveal filter-chip active" data-filter="all">Semua</button>
+            <button class="category-card reveal filter-chip" data-filter="original">Original</button>
+            <button class="category-card reveal filter-chip" data-filter="ceker">Ceker</button>
+            <button class="category-card reveal filter-chip" data-filter="seafood">Seafood</button>
+            <button class="category-card reveal filter-chip" data-filter="bakso">Bakso</button>
+            <button class="category-card reveal filter-chip" data-filter="sosis">Sosis</button>
+            <button class="category-card reveal filter-chip" data-filter="komplit">Komplit</button>
           </div>
         </div>
       </section>
 
       <section class="section" id="menu">
         <div class="container">
-          <div class="filters reveal">
-            <button class="filter-chip active" data-filter="all">Semua</button>
-            <button class="filter-chip" data-filter="original">Original</button>
-            <button class="filter-chip" data-filter="ceker">Ceker</button>
-            <button class="filter-chip" data-filter="seafood">Seafood</button>
-            <button class="filter-chip" data-filter="bakso">Bakso</button>
-            <button class="filter-chip" data-filter="sosis">Sosis</button>
-            <button class="filter-chip" data-filter="komplit">Komplit</button>
-          </div>
-          <div id="menuGrid" class="menu-grid"></div>
+          <h2 class="section-title reveal">Menu Andalan</h2>
+          <p class="section-subtitle reveal">Jelajahi pilihan seblak premium kami dengan topping melimpah dan rasa autentik.</p>
+          <div id="menuGrid" class="menu-grid reveal"></div>
         </div>
       </section>
 
-      <section class="section" id="checkout">
+      <section class="section hidden" id="checkout">
         <div class="container">
           <h2 class="section-title reveal">Checkout</h2>
-          <p class="section-subtitle reveal">Isi detail pemesanan dan pilih metode pembayaran.</p>
+          <p class="section-subtitle reveal">Lengkapi detail pesanan untuk menyelesaikan transaksi.</p>
           <div class="checkout-grid reveal">
             <form id="checkoutForm" class="checkout-form">
               <label>
@@ -231,7 +209,7 @@
               </label>
               <button type="submit" class="btn btn-primary">Checkout</button>
             </form>
-            <div class="order-summary glass reveal">
+            <div class="order-summary glass">
               <h3>Ringkasan Pesanan</h3>
               <div id="checkoutItems"></div>
               <div style="margin-top: 1rem; font-weight: 700;">Total: <span id="checkoutTotal">Rp0</span></div>
@@ -245,10 +223,10 @@
           <div class="success-card glass reveal">
             <h2>Pesanan Berhasil!</h2>
             <p>Terima kasih, pesanan Anda telah tercatat.</p>
-            <p>Nomor Pesanan: <strong id="orderNumber"></strong></p>
-            <div id="orderInvoice" style="margin: 1rem 0;"></div>
-            <a class="btn btn-secondary" id="orderWhatsApp" href="#" target="_blank" style="display: inline-flex; align-items: center; justify-content: center; width: 100%; margin-bottom: 0.75rem;">Pesan via WhatsApp</a>
-            <button class="btn btn-primary" id="continueShopping">Lanjutkan Belanja</button>
+            <p>ID Pesanan: <strong id="orderNumber"></strong></p>
+            <div id="orderInvoice"></div>
+            <a class="btn whatsapp-btn" id="orderWhatsApp" href="#" target="_blank">Chat WhatsApp</a>
+            <button class="btn btn-primary" id="continueShopping" type="button">Lanjutkan Belanja</button>
           </div>
         </div>
       </section>
@@ -259,9 +237,9 @@
             <div class="promo-grid">
               <div>
                 <p class="dish-chip" style="background: #bfdbfe; color: #1d4ed8;">Promo Spesial Minggu Ini</p>
-                <h2 id="promoTitle" style="font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 0.8rem 0;">Diskon 20% + Gratis Es Teh + Kerupuk</h2>
-                <p id="promoDesc">Pesan sekarang sebelum promo berakhir. Cocok untuk makan santai bareng keluarga atau teman.</p>
-                <div class="countdown" id="countdown">
+                <h2 id="promoTitle">Diskon 20% + Gratis Es Teh</h2>
+                <p id="promoDesc">Pesan sekarang sebelum promo berakhir dan nikmati paket hemat premium dengan minuman segar.</p>
+                <div class="countdown">
                   <div class="countdown-box"><strong id="days">00</strong><div>Hari</div></div>
                   <div class="countdown-box"><strong id="hours">00</strong><div>Jam</div></div>
                   <div class="countdown-box"><strong id="minutes">00</strong><div>Menit</div></div>
@@ -269,7 +247,7 @@
                 </div>
               </div>
               <div style="text-align: center;">
-                <img id="promoImage" src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80" alt="Promo seblak" style="border-radius: 24px; max-height: 260px; object-fit: cover; margin: 0 auto;" />
+                <img id="promoImage" src="images/promo.jpg" alt="Promo seblak" style="border-radius: 24px; max-height: 260px; object-fit: cover; margin: 0 auto;" />
               </div>
             </div>
           </div>
@@ -278,13 +256,13 @@
 
       <section class="section">
         <div class="container">
-          <h2 class="section-title reveal">Kenapa Memilih Seblak Ama</h2>
-          <p class="section-subtitle reveal">Kami menghadirkan kualitas, kenyamanan, dan rasa yang konsisten setiap hari.</p>
+          <h2 class="section-title reveal">Mengapa Seblak Ama</h2>
+          <p class="section-subtitle reveal">Rasakan seblak premium dengan pengalaman pemesanan seperti aplikasi GoFood / ShopeeFood.</p>
           <div class="feature-grid">
             <div class="feature-card reveal">
               <div class="feature-icon">🥬</div>
               <h3>Bahan Segar</h3>
-              <p>Sayur, kerupuk, dan topping dipilih tiap hari agar rasa tetap optimal.</p>
+              <p>Bahan berkualitas dipilih setiap hari untuk menjaga kesegaran dan rasa.</p>
             </div>
             <div class="feature-card reveal">
               <div class="feature-icon">🌶️</div>
@@ -292,24 +270,24 @@
               <p>Atur tingkat kepedasan sesuai selera, dari ringan sampai super pedas.</p>
             </div>
             <div class="feature-card reveal">
-              <div class="feature-icon">💸</div>
-              <h3>Harga Terjangkau</h3>
-              <p>Premium taste dengan harga ramah kantong untuk semua kalangan.</p>
-            </div>
-            <div class="feature-card reveal">
-              <div class="feature-icon">🕌</div>
-              <h3>Halal</h3>
-              <p>Semua menu kami dipersiapkan dengan standar halal yang jelas.</p>
-            </div>
-            <div class="feature-card reveal">
               <div class="feature-icon">⚡</div>
-              <h3>Pelayanan Cepat</h3>
-              <p>Pesanan siap dalam waktu singkat tanpa mengurangi kualitas rasa.</p>
+              <h3>Pengiriman Cepat</h3>
+              <p>Estimasi pengiriman cepat dengan layanan terpercaya.</p>
             </div>
             <div class="feature-card reveal">
-              <div class="feature-icon">🪑</div>
-              <h3>Tempat Nyaman</h3>
-              <p>Suasana bersih, modern, dan cocok untuk ngopi santai juga makan bareng.</p>
+              <div class="feature-icon">💰</div>
+              <h3>Harga Terjangkau</h3>
+              <p>Rasa premium tanpa membuat kantong bolong.</p>
+            </div>
+            <div class="feature-card reveal">
+              <div class="feature-icon">📝</div>
+              <h3>Pesan Mudah</h3>
+              <p>Alur checkout yang simpel dan cepat untuk setiap pesanan.</p>
+            </div>
+            <div class="feature-card reveal">
+              <div class="feature-icon">⭐</div>
+              <h3>Rating Tinggi</h3>
+              <p>Pelanggan puas dengan review dan ulasan terbaik.</p>
             </div>
           </div>
         </div>
@@ -318,14 +296,14 @@
       <section class="section" id="about">
         <div class="container about-grid">
           <div class="about-card reveal">
-            <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1000&q=80" alt="Restoran Seblak Ama" />
-            <h3>Sejarah Seblak Ama</h3>
-            <p>Seblak Ama lahir dari kecintaan kami terhadap kuliner khas Indonesia yang bisa dinikmati dengan sentuhan modern. Dimulai dari satu gerobak kecil, kini kami berkembang menjadi restoran premium yang dikenal karena rasa autentik, topping melimpah, dan pelayanan yang hangat.</p>
+            <img src="images/dapurseblak.jpg" alt="Dapur Seblak Ama" />
+            <h3>Asal Rasa yang Otentik</h3>
+            <p>Seblak Ama lahir dari resep keluarga dengan kombinasi rempah khas dan rasa kuah seblak yang kaya.</p>
           </div>
           <div class="about-card reveal">
-            <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=1000&q=80" alt="Dapur Seblak Ama" />
-            <h3>Perpaduan Rasa & Kualitas</h3>
-            <p>Setiap porsi disusun dengan hati-hati oleh tim dapur kami. Kami menggabungkan bumbu rempah khas, kuah yang kental, dan bahan premium agar pengalaman makanmu terasa istimewa dari gigitan pertama.</p>
+            <img src="images/bahanseblak.jpg" alt="Bahan Berkualitas" />
+            <h3>Bahan Premium</h3>
+            <p>Kami hanya menggunakan bahan terbaik agar setiap suapan terasa istimewa.</p>
           </div>
         </div>
       </section>
@@ -333,20 +311,12 @@
       <section class="section">
         <div class="container">
           <h2 class="section-title reveal">Galeri Kuliner</h2>
-          <p class="section-subtitle reveal">Lihat bagaimana setiap hidangan kami tampil dengan warna, tekstur, dan aroma yang menggugah selera.</p>
+          <p class="section-subtitle reveal">Nikmati visual hidangan seblak kami yang menggoda selera.</p>
           <div class="gallery-grid">
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80" alt="Gallery 1" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=700&q=80" alt="Gallery 2" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=80" alt="Gallery 3" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1526318896980-cf78c088247c?auto=format&fit=crop&w=700&q=80" alt="Gallery 4" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=700&q=80" alt="Gallery 5" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=80" alt="Gallery 6" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=700&q=80" alt="Gallery 7" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=700&q=80" alt="Gallery 8" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=700&q=80" alt="Gallery 9" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=700&q=80" alt="Gallery 10" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=700&q=80" alt="Gallery 11" /></div>
-            <div class="gallery-item reveal"><img src="https://images.unsplash.com/photo-1496412705862-e0088f16f791?auto=format&fit=crop&w=700&q=80" alt="Gallery 12" /></div>
+            <div class="gallery-item reveal"><img src="images/galeri1.jpg" alt="Menu Seblak" /></div>
+            <div class="gallery-item reveal"><img src="images/galeri7.jpg" alt="Menu Seblak" /></div>
+            <div class="gallery-item reveal"><img src="images/galeri9.jpg" alt="Menu Seblak" /></div>
+            <div class="gallery-item reveal"><img src="images/galeri10.jpg" alt="Menu Seblak" /></div>
           </div>
         </div>
       </section>
@@ -354,73 +324,40 @@
       <section class="section" id="testimoni">
         <div class="container">
           <h2 class="section-title reveal">Testimoni Pelanggan</h2>
-          <p class="section-subtitle reveal">Apa kata pelanggan yang sudah mencoba sensasi Seblak Ama?</p>
+          <p class="section-subtitle reveal">Apa kata pelanggan setia kami?</p>
           <div class="testimonial-grid">
             <div class="testimonial-card reveal">
               <div class="person">
-                <img class="avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80" alt="Pelanggan 1" />
+                <img class="avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80" alt="Rina" />
                 <div>
                   <h4>Rina</h4>
                   <p>Foodie</p>
                 </div>
               </div>
               <div class="stars">★★★★★</div>
-              <p>“Rasanya mantap banget, topping-nya banyak dan pedasnya pas. Saya suka banget sama seblak ceker di sini.”</p>
+              <p>“Toppingnya banyak dan rasa seblak sangat pas. Cocok untuk saya yang suka pedas.”</p>
             </div>
             <div class="testimonial-card reveal">
               <div class="person">
-                <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80" alt="Pelanggan 2" />
+                <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80" alt="Arief" />
                 <div>
                   <h4>Arief</h4>
                   <p>Mahasiswa</p>
                 </div>
               </div>
               <div class="stars">★★★★★</div>
-              <p>“Harga terjangkau, kualitas premium, dan tempatnya nyaman. Cocok buat nongkrong sambil makan.”</p>
+              <p>“Pesan online cepat, makanannya nikmat, dan porsinya pas buat anak kos.”</p>
             </div>
             <div class="testimonial-card reveal">
               <div class="person">
-                <img class="avatar" src="https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=300&q=80" alt="Pelanggan 3" />
+                <img class="avatar" src="https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=300&q=80" alt="Nadia" />
                 <div>
                   <h4>Nadia</h4>
                   <p>Ibu Rumah Tangga</p>
                 </div>
               </div>
               <div class="stars">★★★★★</div>
-              <p>“Anak saya suka sekali. Kuahnya enak, pedasnya pas, dan porsinya cukup untuk keluarga.”</p>
-            </div>
-            <div class="testimonial-card reveal">
-              <div class="person">
-                <img class="avatar" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=300&q=80" alt="Pelanggan 4" />
-                <div>
-                  <h4>Dimas</h4>
-                  <p>Content Creator</p>
-                </div>
-              </div>
-              <div class="stars">★★★★★</div>
-              <p>“Visual dan rasa sangat premium. Saya suka banget desain restoran dan kualitas setiap menu.”</p>
-            </div>
-            <div class="testimonial-card reveal">
-              <div class="person">
-                <img class="avatar" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80" alt="Pelanggan 5" />
-                <div>
-                  <h4>Putri</h4>
-                  <p>Office Worker</p>
-                </div>
-              </div>
-              <div class="stars">★★★★★</div>
-              <p>“Pelayanannya cepat dan ramah. Saya sering pesan untuk makan siang karena praktis dan lezat.”</p>
-            </div>
-            <div class="testimonial-card reveal">
-              <div class="person">
-                <img class="avatar" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80" alt="Pelanggan 6" />
-                <div>
-                  <h4>Farel</h4>
-                  <p>Driver</p>
-                </div>
-              </div>
-              <div class="stars">★★★★★</div>
-              <p>“Bikin nagih banget, apalagi saat malam hari. Suka banget sama sambal dan kerupuknya.”</p>
+              <p>“Kuahnya lezat dan pedasnya bisa disesuaikan. Anak-anak suka juga.”</p>
             </div>
           </div>
         </div>
@@ -429,31 +366,19 @@
       <section class="section">
         <div class="container">
           <h2 class="section-title reveal">FAQ</h2>
-          <p class="section-subtitle reveal">Pertanyaan yang sering ditanyakan pelanggan kami.</p>
+          <p class="section-subtitle reveal">Pertanyaan umum pelanggan kami.</p>
           <div class="faq-list">
             <div class="faq-item reveal">
-              <button class="faq-question">Apa saja level pedas yang tersedia? <span>+</span></button>
-              <div class="faq-answer">Kami menyediakan level pedas ringan, sedang, pedas, dan super pedas.</div>
+              <button class="faq-question">Apa saja pilihan level pedas? <span>+</span></button>
+              <div class="faq-answer">Level pedas tersedia mulai dari Ringan, Sedang, Pedas, hingga Super Pedas.</div>
             </div>
             <div class="faq-item reveal">
-              <button class="faq-question">Apakah bisa pesan untuk dibawa pulang? <span>+</span></button>
-              <div class="faq-answer">Tentu, semua menu bisa dibawa pulang dan kami siap packing rapih.</div>
+              <button class="faq-question">Apakah bisa pesan lewat WhatsApp? <span>+</span></button>
+              <div class="faq-answer">Ya, setelah checkout Anda bisa mengirim detail pesanan langsung ke WhatsApp.</div>
             </div>
             <div class="faq-item reveal">
-              <button class="faq-question">Apakah ada promo khusus untuk grup? <span>+</span></button>
-              <div class="faq-answer">Ya, untuk pemesanan grup kami siap memberikan penawaran khusus.</div>
-            </div>
-            <div class="faq-item reveal">
-              <button class="faq-question">Apakah ada menu vegetarian? <span>+</span></button>
-              <div class="faq-answer">Kami memiliki opsi menu dengan topping sayur dan rasa yang tetap nikmat.</div>
-            </div>
-            <div class="faq-item reveal">
-              <button class="faq-question">Bagaimana cara memesan? <span>+</span></button>
-              <div class="faq-answer">Kamu bisa langsung datang, pesan langsung lewat website, atau klik tombol checkout untuk memproses pesanan.</div>
-            </div>
-            <div class="faq-item reveal">
-              <button class="faq-question">Apakah lokasi restoran mudah dijangkau? <span>+</span></button>
-              <div class="faq-answer">Lokasi kami strategis dan dekat pusat kota dengan akses yang nyaman.</div>
+              <button class="faq-question">Ada promo gratis ongkir? <span>+</span></button>
+              <div class="faq-answer">Kami menyediakan promo khusus bagi pelanggan baru atau di beberapa periode tertentu.</div>
             </div>
           </div>
         </div>
@@ -463,13 +388,11 @@
         <div class="container contact-grid">
           <div class="contact-card reveal">
             <h2 class="section-title">Hubungi Kami</h2>
-            <p class="section-subtitle">Nikmati sensasi Seblak Ama langsung dari meja favoritmu.</p>
+            <p class="section-subtitle">Pesan seblak favoritmu sekarang juga.</p>
             <div class="contact-list">
               <div class="contact-item">📍 <a href="https://maps.google.com/maps?q=Jakarta%20Selatan%20Merdeka" target="_blank">Jl. Merdeka No. 88, Jakarta Selatan</a></div>
-              <div class="contact-item">📱 <a href="https://wa.me/6281234567890" target="_blank">+62 812 3456 7890 (WhatsApp)</a></div>
+              <div class="contact-item">📱 <a href="https://wa.me/6281234567890" target="_blank">+62 812 3456 7890</a></div>
               <div class="contact-item">📧 <a href="mailto:hello@seblakamafood.com">hello@seblakamafood.com</a></div>
-              <div class="contact-item">📸 <a href="https://instagram.com/seblak.ama" target="_blank">Instagram: @seblak.ama</a></div>
-              <div class="contact-item">🎵 <a href="https://tiktok.com/@seblak.ama" target="_blank">TikTok: @seblak.ama</a></div>
               <div class="contact-item">🕒 Buka setiap hari 10.00 - 22.00</div>
             </div>
           </div>
@@ -482,12 +405,11 @@
       <section class="section" id="history">
         <div class="container">
           <h2 class="section-title reveal">Riwayat Pesanan</h2>
-          <p class="section-subtitle reveal">Semua pesanan yang pernah Anda buat tersimpan di browser.</p>
+          <p class="section-subtitle reveal">Semua pesanan Anda tersimpan secara lokal.</p>
           <div id="historyList" class="order-history reveal"></div>
         </div>
       </section>
 
-      <!-- Profil Section -->
       <section class="section hidden" id="profile">
         <div class="container">
           <h2 class="section-title reveal">Profil Saya</h2>
@@ -514,11 +436,10 @@
         </div>
       </section>
 
-      <!-- Wishlist Section -->
       <section class="section hidden" id="wishlistSection">
         <div class="container">
-          <h2 class="section-title reveal">Wishlist Favorit Saya</h2>
-          <p class="section-subtitle reveal">Menu-menu pilihan yang ingin Anda coba.</p>
+          <h2 class="section-title reveal">Wishlist Favorit</h2>
+          <p class="section-subtitle reveal">Menu yang ingin Anda coba lagi nanti.</p>
           <div id="wishlistGrid" class="menu-grid reveal"></div>
         </div>
       </section>
@@ -531,7 +452,7 @@
             <div class="brand-mark">SA</div>
             <span>Seblak Ama</span>
           </div>
-          <p style="color: var(--muted); max-width: 320px;">Restoran premium yang menghadirkan seblak autentik, pedas yang bikin nagih, dan suasana yang nyaman.</p>
+          <p style="color: var(--muted); max-width: 320px;">Restoran premium dengan seblak autentik, topping melimpah, dan layanan cepat.</p>
         </div>
         <div>
           <h4 style="margin-bottom: 0.7rem;">Navigasi</h4>
@@ -558,16 +479,16 @@
     <div class="float-cart" id="cartPanel">
       <div class="cart-header">
         <h3>Keranjang</h3>
-        <button class="btn btn-secondary" id="closeCart" style="padding: 0.6rem 1rem;">Tutup</button>
+        <button class="btn btn-secondary" id="closeCart" type="button">Tutup</button>
       </div>
       <div class="cart-list" id="cartList"></div>
       <div style="margin-top: 0.8rem; font-weight: 700;">Total: <span id="cartTotal">Rp0</span></div>
-      <button class="btn btn-secondary" id="clearCartBtn" style="width: 100%; margin-top: 0.75rem;">Kosongkan Keranjang</button>
-      <button class="btn btn-primary" id="goToCheckout" style="width: 100%; margin-top: 0.9rem;">Checkout</button>
+      <button class="btn btn-secondary" id="clearCartBtn" type="button" style="width: 100%; margin-top: 0.8rem;">Kosongkan Keranjang</button>
+      <button class="btn btn-primary" id="goToCheckout" type="button" style="width: 100%; margin-top: 0.9rem;">Checkout</button>
     </div>
     <div class="toast" id="toast"></div>
 
     <script src="data.js"></script>
     <script src="script.js"></script>
-</body>
+  </body>
 </html>
