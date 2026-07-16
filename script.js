@@ -56,6 +56,9 @@ const dom = {
   addToCartModal: document.getElementById('addToCartModal'),
   buyNowModal: document.getElementById('buyNowModal'),
   heroOrderBtn: document.getElementById('heroOrderBtn'),
+  navOrderBtn: document.getElementById('navOrderBtn'),
+  seeMenuBtn: document.getElementById('seeMenuBtn'),
+  clearCartBtn: document.getElementById('clearCartBtn'),
   checkoutForm: document.getElementById('checkoutForm'),
   checkoutItems: document.getElementById('checkoutItems'),
   checkoutTotal: document.getElementById('checkoutTotal'),
@@ -130,7 +133,7 @@ function loadState() {
     state.cart = Array.isArray(savedCart) ? savedCart : [];
     state.orders = Array.isArray(savedOrders) ? savedOrders : [];
     state.wishlist = Array.isArray(savedWishlist) ? savedWishlist : [];
-    state.user = savedUser || {};
+    state.user = typeof savedUser === 'object' && savedUser !== null ? savedUser : {};
   } catch (error) {
     state.cart = [];
     state.orders = [];
